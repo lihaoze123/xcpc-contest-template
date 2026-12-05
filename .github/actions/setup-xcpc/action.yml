@@ -1,0 +1,104 @@
+name: Setup XCPC Workstation CLI
+description: Install headless xcpc CLI from GitHub Releases, optionally install CJK fonts, and restore the xcpc content-hash cache.
+
+inputs:
+  version:
+    description: Release tag of lihaoze123/xcpc-workstation (e.g. "v0.10.0-beta.2") or "latest"
+    required: false
+    default: latest
+  install-cjk-fonts:
+    description: Install Noto CJK fonts on Linux runners for Chinese statement PDF rendering
+    required: false
+    default: "true"
+  token:
+    description: GitHub token used to query the Releases API without rate-limiting
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  version:
+    description: Resolved xcpc CLI version tag
+    value: ${{ steps.resolve.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve xcpc CLI version
+      id: resolve
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        REQUESTED_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        if [[ "$REQUESTED_VERSION" != "latest" ]]; then
+          TAG="$REQUESTED_VERSION"
+          [[ "$TAG" == v* ]] || TAG="v${TAG}"
+          echo "version=${TAG}" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        API_URL="https://api.github.com/repos/lihaoze123/xcpc-workstation/releases"
+        AUTH_HEADER=()
+        if [[ -n "${GH_TOKEN:-}" ]]; then
+          AUTH_HEADER=(-H "Authorization: Bearer ${GH_TOKEN}")
+        fi
+
+        TAG="$(
+          curl -fsSL "${AUTH_HEADER[@]}" -H "Accept: application/vnd.github+json" "$API_URL" \
+            | python3 -c "import json, sys; releases = json.load(sys.stdin); matches = [r['tag_name'] for r in releases if not r.get('draft') and any(a.get('name', '').startswith('xcpc-cli-') and a.get('name', '').endswith('-linux-x86_64.tar.gz') for a in (r.get('assets') or []))]; print(matches[0]) if matches else sys.exit('No release with a linux-x86_64 xcpc-cli asset found')"
+        )"
+        echo "Resolved xcpc CLI release: ${TAG}"
+        echo "version=${TAG}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache xcpc CLI binary
+      id: cli-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.local/share/xcpc-cli
+        key: xcpc-cli-${{ runner.os }}-${{ runner.arch }}-${{ steps.resolve.outputs.version }}
+
+    - name: Download xcpc CLI
+      if: steps.cli-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        TAG: ${{ steps.resolve.outputs.version }}
+      run: |
+        set -euo pipefail
+        VERSION="${TAG#v}"
+        ARCHIVE="xcpc-cli-${VERSION}-linux-x86_64.tar.gz"
+        URL="https://github.com/lihaoze123/xcpc-workstation/releases/download/${TAG}/${ARCHIVE}"
+        mkdir -p ~/.local/share/xcpc-cli
+        echo "Downloading ${URL}..."
+        curl -fsSL "$URL" | tar -xz -C ~/.local/share/xcpc-cli
+        chmod +x ~/.local/share/xcpc-cli/xcpc
+
+    - name: Add xcpc CLI to PATH
+      shell: bash
+      run: |
+        echo "${HOME}/.local/share/xcpc-cli" >> "$GITHUB_PATH"
+
+    - name: Install Noto CJK fonts (Linux)
+      if: inputs.install-cjk-fonts == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: |
+        set -euo pipefail
+        if ! fc-list :lang=zh | grep -q .; then
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+          fc-cache -f
+        fi
+
+    - name: Cache xcpc judge & build artifacts
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/xcpc
+        key: xcpc-cache-${{ runner.os }}-${{ hashFiles('problems/**/problem.toml', 'problems/**/*.cpp') }}
+        restore-keys: |
+          xcpc-cache-${{ runner.os }}-
+
+    - name: Verify toolchain
+      shell: bash
+      run: |
+        xcpc --version
+        g++ --version | head -n 1

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210" width="420" height="210">
+  <style>
+    .edge { stroke: #64748b; stroke-width: 2.2; }
+    .diam { stroke: #1d4ed8; stroke-width: 3.2; }
+    .node { fill: #ffffff; stroke: #1e293b; stroke-width: 2.2; }
+    .node-end { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2.6; }
+    .label { font-family: sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .weight { font-family: sans-serif; font-size: 13px; font-weight: 600; fill: #1d4ed8; text-anchor: middle; }
+  </style>
+  <!-- Edges along diameter: 4-2-1-3-5 -->
+  <line class="diam" x1="70" y1="155" x2="145" y2="95"/>
+  <line class="diam" x1="145" y1="95" x2="210" y2="45"/>
+  <line class="diam" x1="210" y1="45" x2="275" y2="95"/>
+  <line class="diam" x1="275" y1="95" x2="350" y2="155"/>
+
+  <!-- Edge weights -->
+  <text class="weight" x="98" y="116">5</text>
+  <text class="weight" x="170" y="61">3</text>
+  <text class="weight" x="250" y="61">4</text>
+  <text class="weight" x="322" y="116">6</text>
+
+  <!-- Nodes -->
+  <circle class="node" cx="210" cy="45" r="20"/>
+  <text class="label" x="210" y="45">1</text>
+
+  <circle class="node" cx="145" cy="95" r="20"/>
+  <text class="label" x="145" y="95">2</text>
+
+  <circle class="node" cx="275" cy="95" r="20"/>
+  <text class="label" x="275" y="95">3</text>
+
+  <circle class="node-end" cx="70" cy="155" r="20"/>
+  <text class="label" x="70" y="155">4</text>
+
+  <circle class="node-end" cx="350" cy="155" r="20"/>
+  <text class="label" x="350" y="155">5</text>
+</svg>

@@ -1,0 +1,12 @@
+name = "XCPC Contest-as-Code Warmup"
+location = "Shanghai"
+date = "December 5, 2026"
+author = "Problem Setting Committee"
+language = "english"
+template = "olymp-classic"
+frozen = false
+
+[[problem]]
+id = "ribbon-balance"
+label = "A"
+title = "Ribbon Balance"

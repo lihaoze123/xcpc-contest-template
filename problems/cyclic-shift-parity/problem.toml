@@ -1,0 +1,58 @@
+title = "间隔排列"
+rating = 1200
+tags = ["constructive algorithms", "math"]
+author = "Bob"
+
+[limits]
+time = "1s"
+memory = "256MB"
+input = ""
+output = ""
+
+[[test]]
+file = "tests/handmade-1.in"
+name = "n-equals-1"
+tag = "edge"
+
+[[test]]
+file = "tests/handmade-2.in"
+name = "n-equals-2"
+tag = "edge"
+
+[[test]]
+file = "tests/handmade-3.in"
+name = "n-equals-3"
+tag = "edge"
+
+[[test]]
+file = "tests/handmade-4.in"
+name = "n-equals-4"
+tag = "edge"
+
+[[test]]
+gen = "gen"
+args = ["--min-n", "5", "--max-n", "30", "--seed", "1"]
+name = "small-random"
+tag = "small"
+repeat = 4
+
+[[test]]
+gen = "gen"
+args = ["--min-n", "50000", "--max-n", "100000", "--seed", "10"]
+name = "large-random"
+tag = "large"
+repeat = 3
+
+[[test]]
+file = "tests/handmade-max.in"
+name = "n-max"
+tag = "large"
+
+[solutions.std]
+main = true
+
+[solutions.alt_odd_first]
+expect = "ac"
+
+[solutions.wa_ignore_impossible]
+expect = "wa"

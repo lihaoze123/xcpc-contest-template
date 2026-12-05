@@ -1,0 +1,14 @@
+# XCPC Workstation local build & cache outputs
+build/
+dist/
+.xcpc/
+
+# Local compiled binaries & temporary files
+__pycache__/
+*.pyc
+*.exe
+*.out
+*.o
+*.dSYM/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,22 @@
+name = "2026 示例程序设计竞赛"
+location = "上海"
+date = "2026 年 12 月 5 日"
+author = "示例命题组"
+language = "chinese"
+template = "olymp-classic"
+frozen = false
+
+[[problem]]
+id = "ribbon-balance"
+label = "A"
+
+[[problem]]
+id = "cyclic-shift-parity"
+label = "B"
+
+[[problem]]
+id = "beacon-network"
+label = "C"
+
+[problem.options.olymp-classic]
+sample-layout = "wide"

@@ -1,0 +1,66 @@
+title = "信标网络"
+rating = 1500
+tags = ["trees", "dfs and similar", "dp"]
+author = "Carol"
+
+[limits]
+time = "1s"
+memory = "256MB"
+input = ""
+output = ""
+
+[template-options.olymp-classic]
+sample-layout = "wide"
+
+[package]
+checker = "wcmp"
+
+[[test]]
+file = "tests/handmade-single.in"
+name = "single-node"
+tag = "small"
+
+[[test]]
+gen = "gen_tree"
+args = ["--n", "15", "--max-w", "100", "--mode", "random", "--seed", "1"]
+name = "small-random"
+tag = "small"
+repeat = 4
+
+[[test]]
+gen = "gen_tree"
+args = ["--n", "100000", "--max-w", "1000000000", "--mode", "random", "--seed", "100"]
+name = "max-random"
+tag = "large"
+repeat = 2
+
+[[test]]
+gen = "gen_tree"
+args = ["--n", "100000", "--max-w", "1000000000", "--mode", "chain", "--seed", "200"]
+name = "max-chain"
+tag = "large"
+
+[[test]]
+gen = "gen_tree"
+args = ["--n", "100000", "--max-w", "1000000000", "--mode", "star", "--seed", "300"]
+name = "max-star"
+tag = "large"
+
+[[test]]
+gen = "gen_tree"
+args = ["--n", "100000", "--max-w", "1000000000", "--mode", "broom", "--seed", "400"]
+name = "max-broom"
+tag = "large"
+
+[solutions.std]
+main = true
+
+[solutions.dp_alt]
+expect = "ac"
+
+[solutions.brute_small]
+expect = "ac"
+tags = ["small"]
+
+[solutions.tle_brute]
+expect = "tle"

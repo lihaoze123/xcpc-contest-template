@@ -1,0 +1,6 @@
+# XCPC Workstation workspace configuration
+template = "olymp-classic"
+
+[template-options.olymp-classic]
+cover = "on"
+blank-pages = "on"

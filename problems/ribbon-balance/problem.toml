@@ -1,0 +1,61 @@
+title = "丝带配平"
+rating = 800
+tags = ["greedy", "implementation"]
+author = "Alice"
+
+[limits]
+time = "1s"
+memory = "256MB"
+input = ""
+output = ""
+
+[package]
+checker = "wcmp"
+
+[[test]]
+file = "tests/handmade-single.in"
+name = "single-ribbon"
+tag = "edge"
+
+[[test]]
+file = "tests/handmade-overflow.in"
+name = "int32-overflow"
+tag = "edge"
+
+[[test]]
+gen = "gen"
+args = ["--n", "20", "--max-a", "50", "--mode", "random", "--seed", "1"]
+name = "small-random"
+tag = "small"
+repeat = 3
+
+[[test]]
+gen = "gen"
+args = ["--n", "200000", "--max-a", "1000000000", "--mode", "random", "--seed", "100"]
+name = "max-random"
+tag = "large"
+repeat = 3
+
+[[test]]
+gen = "gen"
+args = ["--n", "200000", "--max-a", "1000000000", "--mode", "equal", "--seed", "200"]
+name = "max-equal"
+tag = "large"
+
+[[test]]
+gen = "gen"
+args = ["--n", "200000", "--max-a", "1000000000", "--mode", "extreme", "--seed", "300"]
+name = "max-extreme"
+tag = "large"
+
+[solutions.std]
+main = true
+
+[solutions.alt_sort]
+expect = "ac"
+
+[solutions.wa_overflow]
+expect = "wa"
+
+[solutions.tle_quadratic]
+expect = "tle"

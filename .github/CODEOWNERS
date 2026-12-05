@@ -1,0 +1,14 @@
+# Example CODEOWNERS for multi-author Contest-as-Code collaboration.
+# Replace placeholder handles with your committee's GitHub usernames or teams.
+
+# Contest configuration, templates, and CI pipelines
+/workspace.toml           @contest-lead
+/contests/                @contest-lead
+/templates/               @contest-lead
+/.github/                 @contest-lead
+/scripts/                 @contest-lead
+
+# Per-problem ownership (author + tester)
+/problems/ribbon-balance/       @author-alice @tester-team
+/problems/cyclic-shift-parity/  @author-bob   @tester-team
+/problems/beacon-network/       @author-carol @tester-team

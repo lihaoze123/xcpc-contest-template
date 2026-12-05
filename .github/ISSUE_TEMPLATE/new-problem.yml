@@ -1,0 +1,32 @@
+name: 新题提案 / New Problem Proposal
+description: 提交一道新题的创意、数据范围与预期算法
+title: "[Problem] <slug>: <题目名称>"
+labels: ["problem-proposal"]
+body:
+  - type: input
+    id: slug
+    attributes:
+      label: 题目目录名（slug）
+      description: 小写字母与连字符，创建后不再改名
+      placeholder: e.g. matrix-path-query
+    validations:
+      required: true
+  - type: input
+    id: difficulty
+    attributes:
+      label: 预期难度与定位
+      placeholder: e.g. Div.2 C / 1500 / 铜牌题
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 题意简述与核心思路
+      placeholder: 简要描述问题、数据范围与预期时间复杂度
+    validations:
+      required: true
+  - type: textarea
+    id: edge-cases
+    attributes:
+      label: 已知边界与 Hack 方向
+      placeholder: 例如 n = 1、大数溢出、链/菊花图退化等

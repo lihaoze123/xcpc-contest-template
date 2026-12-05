@@ -1,0 +1,16 @@
+# Normalize line endings to LF so handmade samples & tests never break with CRLF
+* text=auto eol=lf
+
+*.in text eol=lf
+*.ans text eol=lf
+*.cpp text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.typ text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+
+*.png binary
+*.pdf binary
+*.zip binary

@@ -1,0 +1,104 @@
+name: Contest CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_verify:
+        description: Force full verification across all problems
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    name: Strict Verify & Typeset PDFs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup XCPC Workstation CLI
+        uses: ./.github/actions/setup-xcpc
+        with:
+          version: latest
+          install-cjk-fonts: "true"
+
+      - name: Verify problem packages and build contest PDFs
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODE="full"
+          BASE_ARGS=()
+          if [[ "${{ github.event_name }}" == "pull_request" && "${{ inputs.full_verify }}" != "true" ]]; then
+            MODE="pr"
+            BASE_ARGS=(--base-ref "origin/${{ github.base_ref }}")
+          fi
+          python3 scripts/ci-verify.py \
+            --mode "$MODE" \
+            "${BASE_ARGS[@]}" \
+            --out-dir build/ci
+
+      - name: Upload PDF previews and verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contest-ci-artifacts-${{ github.run_number }}
+          path: |
+            build/ci/pdfs/*.pdf
+            build/ci/reports/*.json
+            build/ci/report.md
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Post or update PR verification summary
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = 'build/ci/report.md';
+            if (!fs.existsSync(reportPath)) {
+              core.warning('build/ci/report.md not found, skipping PR comment');
+              return;
+            }
+            const marker = '<!-- xcpc-ci-report -->';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = fs.readFileSync(reportPath, 'utf8') + `\n---\n[Download PDF artifacts & JSON reports from workflow run](${runUrl})\n`;
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find(
+              (c) => c.user && c.user.type === 'Bot' && c.body && c.body.includes(marker)
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }

@@ -1,0 +1,96 @@
+name: Stress Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      problem:
+        description: Problem slug under problems/
+        required: true
+        default: ribbon-balance
+      generator:
+        description: Generator name under problems/<slug>/generators/ (without .cpp)
+        required: true
+        default: gen
+      args:
+        description: Generator args template ({i} or {seed} is replaced by iteration number)
+        required: true
+        default: "--n 20 --max-a 100 --mode random --seed {seed}"
+      solutions:
+        description: Optional comma-separated solution names to compare against std
+        required: false
+        default: ""
+      max_iter:
+        description: Maximum number of iterations
+        required: false
+        default: "200"
+      timeout:
+        description: Time budget in seconds
+        required: false
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  stress:
+    name: Stress Test ${{ inputs.problem }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup XCPC Workstation CLI
+        uses: ./.github/actions/setup-xcpc
+        with:
+          version: latest
+          install-cjk-fonts: "false"
+
+      - name: Run xcpc package stress
+        id: stress
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stress
+          CMD=(
+            xcpc package stress "${{ inputs.problem }}"
+            --gen "${{ inputs.generator }}"
+            --args "${{ inputs.args }}"
+            --max-iter "${{ inputs.max_iter }}"
+            --timeout "${{ inputs.timeout }}"
+            --json
+          )
+          if [[ -n "${{ inputs.solutions }}" ]]; then
+            CMD+=(--solutions "${{ inputs.solutions }}")
+          fi
+
+          set +e
+          "${CMD[@]}" > build/stress/result.json
+          RC=$?
+          set -e
+
+          cat build/stress/result.json
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          data = json.loads(Path("build/stress/result.json").read_text(encoding="utf-8"))
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("## Stress Test Report\n\n")
+                  fh.write("```json\n")
+                  fh.write(json.dumps(data, indent=2, ensure_ascii=False))
+                  fh.write("\n```\n")
+          PY
+          exit "$RC"
+
+      - name: Upload counterexamples and stress report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stress-${{ inputs.problem }}-${{ github.run_number }}
+          path: |
+            build/stress/result.json
+            problems/${{ inputs.problem }}/tests/stress-*.in
+          retention-days: 14
+          if-no-files-found: ignore

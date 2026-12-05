@@ -1,0 +1,31 @@
+name: 题面或数据勘误 / Statement & Data Errata
+description: 报告题面歧义、翻译偏差、数据弱点或排版问题
+title: "[Errata] <problem-slug>: <简要说明>"
+labels: ["errata"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: 涉及题目或比赛
+      placeholder: e.g. problems/beacon-network/statement.zh.md
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类别
+      options:
+        - 题面歧义 / 约束缺失
+        - 中英文翻译不一致
+        - 测试数据强度 / Hack 反例
+        - PDF 排版 / 公式渲染
+        - 题解错误
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 详细描述与复现方式
+      placeholder: 请附上具体段落、输入反例或截图
+    validations:
+      required: true

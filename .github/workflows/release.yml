@@ -1,0 +1,70 @@
+name: Release Contest Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Optional release tag label when running manually (e.g. v1.0.0-rc.1)
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build PDFs & Export OJ Packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup XCPC Workstation CLI
+        uses: ./.github/actions/setup-xcpc
+        with:
+          version: latest
+          install-cjk-fonts: "true"
+
+      - name: Run full strict verification and build PDFs
+        run: |
+          python3 scripts/ci-verify.py --mode full --out-dir build/release-verify
+
+      - name: Export DOMjudge, Hydro, and XCPC archives
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp build/release-verify/pdfs/*.pdf dist/
+
+          for contest_toml in contests/*/contest.toml; do
+            cid="$(basename "$(dirname "$contest_toml")")"
+            echo "=== Exporting contest: ${cid} ==="
+
+            mkdir -p "build/export/${cid}/domjudge" "build/export/${cid}/hydro"
+            xcpc --system-fonts export domjudge contest "$cid" -o "build/export/${cid}/domjudge"
+            xcpc --system-fonts export hydro contest "$cid" -o "build/export/${cid}/hydro"
+            xcpc --system-fonts export xcpc contest "$cid" -o "dist/${cid}.xcpc.zip"
+
+            (cd "build/export/${cid}/domjudge" && zip -qr "${GITHUB_WORKSPACE}/dist/${cid}-domjudge-all.zip" .)
+            (cd "build/export/${cid}/hydro" && zip -qr "${GITHUB_WORKSPACE}/dist/${cid}-hydro-all.zip" .)
+          done
+
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Upload release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: contest-release-bundle
+          path: dist/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body_path: build/release-verify/report.md
+          files: dist/*
